@@ -5,7 +5,7 @@ set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${1:-kw33mam-afk/lifeitemlab-hub}"
-FILES=(index.html styles.css app.js products.json favicon.svg .nojekyll robots.txt)
+FILES=(index.html styles.css app.js products.json favicon.svg .nojekyll robots.txt check_products.py)
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
