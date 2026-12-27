@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>생활템연구소 | 영상에서 본 상품 모아보기</title>
+  <meta name="description" content="생활템연구소 영상에서 소개한 상품을 번호와 이름으로 찾아 쿠팡에서 가격을 확인하는 구매 링크 페이지입니다. 이 페이지의 링크는 제휴 활동의 일환이며, 콘텐츠는 제조사 공식 사양 기반의 AI 설명입니다.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="canonical" href="https://kw33mam-afk.github.io/lifeitemlab-hub/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="생활템연구소">
+  <meta property="og:title" content="생활템연구소 | 영상에서 본 상품 모아보기">
+  <meta property="og:description" content="영상에 나온 상품 번호(#001)나 이름으로 찾아 가격을 확인하는 생활템연구소 구매 링크 페이지입니다.">
+  <meta property="og:url" content="https://kw33mam-afk.github.io/lifeitemlab-hub/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand" aria-label="생활템연구소">
+        <span class="brand-mark" aria-hidden="true">생</span>
+        <div class="brand-text">
+          <p class="brand-name">생활템연구소</p>
+          <p class="brand-sub">영상에서 소개한 상품 · 번호로 찾아보세요</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="notice" aria-label="광고 및 콘텐츠 안내">
+      <p class="notice-line"><strong class="notice-tag">[광고]</strong><span>이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</span></p>
+      <p class="notice-line"><span class="notice-mark" aria-hidden="true">i</span><span>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</span></p>
+    </section>
+
+    <section class="search" aria-label="상품 검색">
+      <label class="search-label" for="q">상품 번호 · 이름으로 찾기</label>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
+          <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+        <input id="q" class="search-input" type="search" inputmode="search" enterkeyhint="search"
+               placeholder="예) #001 또는 보풀" autocomplete="off" autocapitalize="off" spellcheck="false"
+               aria-describedby="search-help">
+        <button id="clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+      <p id="search-help" class="search-help">영상에 나온 <strong>상품 번호</strong>(예: #001)를 그대로 입력해 보세요.</p>
+      <div class="chips" id="chips" role="group" aria-label="카테고리 필터" hidden></div>
+      <div class="search-meta">
+        <p id="count" class="count" aria-live="polite">불러오는 중…</p>
+        <p id="updated" class="updated"></p>
+      </div>
+    </section>
+
+    <section aria-label="상품 목록">
+      <div id="product-list" class="product-list"></div>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title">조건에 맞는 상품이 없어요.</p>
+        <p class="empty-desc">번호는 <strong>#001</strong>처럼, 이름은 <strong>보풀</strong>처럼 입력해 보세요.</p>
+        <button id="reset" class="reset-btn" type="button">전체 상품 보기</button>
+      </div>
+
+      <p id="load-error" class="load-error" role="alert" hidden>
+        상품 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-title">생활템연구소 구매 링크 모음</p>
+      <p>[광고] 이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</p>
+      <p>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</p>
+      <p>가격·배송·재고는 판매처에서 수시로 바뀌며, 확인일 이후 달라질 수 있습니다. 결제는 링크를 통해 이동한 판매처에서 이루어집니다.</p>
+      <p>이 페이지는 개인정보를 수집하지 않습니다. 로그인·회원가입·쿠키·추적 스크립트가 없습니다.</p>
+    </div>
+  </footer>
+
+  <div class="sticky-notice" role="note" aria-label="광고 및 AI 안내 요약">
+    <span><strong>[광고]</strong> 제휴 링크 · 구매 시 수수료</span>
+    <span class="sticky-sep" aria-hidden="true">·</span>
+    <span>AI 설명 · 실제 사용 후기 아님</span>
+  </div>
+
+  <noscript>
+    <p class="noscript-note">이 페이지는 상품 목록을 불러오기 위해 JavaScript를 사용합니다. 브라우저에서 JavaScript를 켜고 새로고침해 주세요.</p>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
