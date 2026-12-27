@@ -16,6 +16,7 @@ GitHub Pages 정적 호스팅으로 배포되며, 서버·빌드 과정·데이�
 | `products.json` | **상품 목록 — 평소에는 이 파일만 수정합니다** |
 | `favicon.svg` | 파비콘 |
 | `check_products.py` | `products.json` 형식 검사 스크립트 |
+| `robots.txt` | 검색 로봇 허용 |
 | `.nojekyll` | GitHub Pages의 Jekyll 처리 생략 |
 
 ## 하루 3개 상품 추가하기
