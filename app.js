@@ -95,6 +95,27 @@
     return parts.join(' · ');
   }
 
+  /* 판매처별 안내 분기: 쿠팡 앱 전용 ‘선택한 상품’ 안내는 쿠팡 상품에만 쓴다. */
+  function merchantKind(product) {
+    var merchant = String(product.merchant || '');
+    if (merchant.indexOf('쿠팡') !== -1) return 'coupang';
+    if (merchant.indexOf('네이버') !== -1) return 'naver';
+    return '';
+  }
+
+  function panelHint(items) {
+    var kinds = items.map(merchantKind);
+    var allCoupang = kinds.length > 0 && kinds.every(function (kind) { return kind === 'coupang'; });
+    if (allCoupang) {
+      return '카드를 누르면 쿠팡 링크가 새 창에서 열립니다 · 앱이 열리면 ‘선택한 상품’을 한 번 더 눌러주세요.';
+    }
+    var allNaver = kinds.length > 0 && kinds.every(function (kind) { return kind === 'naver'; });
+    if (allNaver) {
+      return '카드를 누르면 네이버 링크가 새 창에서 열립니다 · 가격과 배송 조건은 판매처에서 확인하세요.';
+    }
+    return '카드를 누르면 제휴 링크가 새 창에서 열립니다 · 가격과 배송 조건은 판매처에서 확인하세요.';
+  }
+
   function buildThumb(product) {
     var thumb = make('span', 'thumb');
     var image = safeImage(product.image);
@@ -232,7 +253,7 @@
     options.items.forEach(function (product) { grid.appendChild(buildCard(product)); });
     panel.appendChild(grid);
 
-    panel.appendChild(make('p', 'panel-hint', '카드를 누르면 쿠팡 링크가 새 창에서 열립니다 · 앱이 열리면 ‘선택한 상품’을 한 번 더 눌러주세요.'));
+    panel.appendChild(make('p', 'panel-hint', panelHint(options.items)));
     panel.appendChild(buildInfo(options.items));
     return panel;
   }
