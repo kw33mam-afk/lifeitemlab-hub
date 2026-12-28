@@ -6,8 +6,8 @@
   <title>생활템연구소 | 영상에서 본 상품 모아보기</title>
   <meta name="description" content="생활템연구소 영상에서 소개한 상품을 번호와 이름으로 찾아 쿠팡에서 가격을 확인하는 구매 링크 페이지입니다. 이 페이지의 링크는 제휴 활동의 일환이며, 콘텐츠는 제조사 공식 사양 기반의 AI 설명입니다.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href="https://kw33mam-afk.github.io/lifeitemlab-hub/">
+  <meta name="theme-color" content="#FBF8F2">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:site_name" content="생활템연구소">
@@ -15,75 +15,111 @@
   <meta property="og:description" content="영상에 나온 상품 번호(#001)나 이름으로 찾아 가격을 확인하는 생활템연구소 구매 링크 페이지입니다.">
   <meta property="og:url" content="https://kw33mam-afk.github.io/lifeitemlab-hub/">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="assets/logo-symbol.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <div class="brand" aria-label="생활템연구소">
-        <span class="brand-mark" aria-hidden="true">생</span>
-        <div class="brand-text">
-          <p class="brand-name">생활템연구소</p>
-          <p class="brand-sub">영상에서 소개한 상품 · 번호로 찾아보세요</p>
+  <div class="app">
+
+    <!-- 상단 고지: 흐르는 안내(티커) + 정지된 전체 고지 -->
+    <header class="top-notice" aria-label="광고 및 콘텐츠 안내">
+      <div class="ticker" role="marquee" aria-label="제휴 수수료 및 AI 콘텐츠 안내">
+        <div class="ticker__track">
+          <span class="ticker__item"><strong>[광고]</strong> 쿠팡 파트너스 등 제휴 활동을 통해 구매 시 일정액의 수수료를 제공받습니다.&nbsp;&nbsp;·&nbsp;&nbsp;콘텐츠는 제조사 공식 사양 기반의 AI 설명이며 실제 사용 후기가 아닙니다.&nbsp;&nbsp;·&nbsp;&nbsp;생활템연구소</span>
+          <span class="ticker__item" aria-hidden="true"><strong>[광고]</strong> 쿠팡 파트너스 등 제휴 활동을 통해 구매 시 일정액의 수수료를 제공받습니다.&nbsp;&nbsp;·&nbsp;&nbsp;콘텐츠는 제조사 공식 사양 기반의 AI 설명이며 실제 사용 후기가 아닙니다.&nbsp;&nbsp;·&nbsp;&nbsp;생활템연구소</span>
         </div>
       </div>
-    </div>
-  </header>
-
-  <main id="main" class="wrap">
-    <section class="notice" aria-label="광고 및 콘텐츠 안내">
-      <p class="notice-line"><strong class="notice-tag">[광고]</strong><span>이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</span></p>
-      <p class="notice-line"><span class="notice-mark" aria-hidden="true">i</span><span>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</span></p>
-    </section>
-
-    <section class="search" aria-label="상품 검색">
-      <label class="search-label" for="q">상품 번호 · 이름으로 찾기</label>
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
-          <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
-        </svg>
-        <input id="q" class="search-input" type="search" inputmode="search" enterkeyhint="search"
-               placeholder="예) #001 또는 보풀" autocomplete="off" autocapitalize="off" spellcheck="false"
-               aria-describedby="search-help">
-        <button id="clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      <div class="notice-static">
+        <p class="notice-line"><strong class="notice-tag">[광고]</strong><span>이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</span></p>
+        <p class="notice-line"><span class="notice-i" aria-hidden="true">i</span><span>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</span></p>
       </div>
-      <p id="search-help" class="search-help">영상에 나온 <strong>상품 번호</strong>(예: #001)를 그대로 입력해 보세요.</p>
-      <div class="chips" id="chips" role="group" aria-label="카테고리 필터" hidden></div>
-      <div class="search-meta">
-        <p id="count" class="count" aria-live="polite">불러오는 중…</p>
-        <p id="updated" class="updated"></p>
+    </header>
+
+    <!-- 중앙 브랜드 로고 -->
+    <section class="hero" aria-labelledby="brand-title">
+      <div class="brand">
+        <img class="brand-symbol" src="assets/logo-symbol.png" width="64" height="64" alt="">
+        <h1 class="brand-name" id="brand-title">생활템<span>연구소</span></h1>
+        <p class="brand-tagline">영상 속 생활템, 번호로 찾아 가격을 확인하세요</p>
       </div>
     </section>
 
-    <section aria-label="상품 목록">
-      <div id="product-list" class="product-list"></div>
+    <main id="main" class="main">
 
-      <div id="empty" class="empty" hidden>
+      <!-- 검색 + 실제 카테고리 필터 -->
+      <section class="search-area" aria-label="상품 검색">
+        <div class="search" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="6.6"></circle>
+            <path d="m16 16 4.4 4.4"></path>
+          </svg>
+          <input id="q" class="search-input" type="search" inputmode="search" enterkeyhint="search"
+                 placeholder="번호 · 이름 검색 (예: #001)" aria-label="상품 번호 또는 이름 검색"
+                 autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div id="chips" class="chips" role="group" aria-label="카테고리 필터"></div>
+      </section>
+
+      <p id="live-count" class="sr-only" aria-live="polite"></p>
+
+      <!-- 상품 패널 (products.json 기반 자동 렌더) -->
+      <div id="panels" class="panels" aria-label="상품 목록"></div>
+
+      <section id="empty" class="empty" hidden aria-label="검색 결과 없음">
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><circle cx="11" cy="11" r="6.6"></circle><path d="m16 16 4.4 4.4"></path></svg>
+        </span>
         <p class="empty-title">조건에 맞는 상품이 없어요.</p>
         <p class="empty-desc">번호는 <strong>#001</strong>처럼, 이름은 <strong>보풀</strong>처럼 입력해 보세요.</p>
         <button id="reset" class="reset-btn" type="button">전체 상품 보기</button>
-      </div>
+      </section>
 
       <p id="load-error" class="load-error" role="alert" hidden>
         상품 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.
       </p>
-    </section>
-  </main>
+    </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p class="footer-title">생활템연구소 구매 링크 모음</p>
-      <p>[광고] 이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</p>
-      <p>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</p>
-      <p>가격·배송·재고는 판매처에서 수시로 바뀌며, 확인일 이후 달라질 수 있습니다. 결제는 링크를 통해 이동한 판매처에서 이루어집니다.</p>
-      <p>이 페이지는 개인정보를 수집하지 않습니다. 로그인·회원가입·쿠키·추적 스크립트가 없습니다.</p>
-    </div>
-  </footer>
+    <footer class="site-footer">
+      <div class="footer-top">
+        <p class="footer-title">생활템연구소 구매 링크 모음</p>
+        <p id="updated" class="footer-updated"></p>
+      </div>
 
+      <p class="channels-title">공식 채널</p>
+      <nav class="channels" aria-label="생활템연구소 공식 채널">
+        <a href="https://www.youtube.com/@lifeitemlab365" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="4"></rect><path d="m10 9.5 4.5 2.5L10 14.5z" fill="currentColor" stroke="none"></path></svg>YouTube
+        </a>
+        <a href="https://www.instagram.com/lifeitemlab365/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.6"></circle><circle cx="16.6" cy="7.4" r="1.05" fill="currentColor" stroke="none"></circle></svg>Instagram
+        </a>
+        <a href="https://www.tiktok.com/@lifeitemlab_365" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 5v9.3a3.1 3.1 0 1 1-2.5-3.04"></path><path d="M14 5c.5 2.1 2 3.5 4.1 3.7"></path></svg>TikTok
+        </a>
+        <a href="https://www.threads.com/@lifeitemlab_365" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"></circle><path d="M15.2 12c0 4.4-1.9 6.2-4.2 6.2-3.2 0-5-2.6-5-6.2s1.9-6.2 5.2-6.2c2.5 0 4.2 1.2 5.1 3.2"></path></svg>Threads
+        </a>
+        <a href="https://blog.naver.com/dailyissue__365" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="16" rx="3"></rect><path d="M8.6 9h6.8M8.6 12.5h6.8M8.6 16h4.4"></path></svg>블로그
+        </a>
+      </nav>
+
+      <div class="footer-notice">
+        <p><strong class="footer-tag">[광고]</strong> 이 페이지의 링크는 쿠팡 파트너스 등 제휴 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</p>
+        <p>콘텐츠는 제조사 공식 사양 기반의 AI 연출·설명이며, 실제 사용 후기가 아닙니다.</p>
+        <p>가격·배송·재고는 판매처에서 수시로 바뀌며, 확인일 이후 달라질 수 있습니다. 결제는 링크를 통해 이동한 판매처에서 이루어집니다.</p>
+        <p>이 페이지는 개인정보를 수집하지 않습니다. 로그인·회원가입·쿠키·추적 스크립트가 없습니다.</p>
+      </div>
+      <p class="copyright">© 생활템연구소 · 영상에서 소개한 상품 모음</p>
+    </footer>
+  </div>
+
+  <!-- 하단 상시 고지 -->
   <div class="sticky-notice" role="note" aria-label="광고 및 AI 안내 요약">
     <span><strong>[광고]</strong> 제휴 링크 · 구매 시 수수료</span>
     <span class="sticky-sep" aria-hidden="true">·</span>

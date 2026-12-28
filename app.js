@@ -1,12 +1,13 @@
-/* 생활템연구소 구매 링크 허브 — products.json을 읽어 카드를 그리고 즉시 검색/필터한다.
+/* 생활템연구소 구매 링크 허브 — 모바일 3열 갤러리 시안
+   products.json 을 읽어 실제 등록 상품만 3열 갤러리로 그리고 즉시 검색·필터한다.
    개인정보 수집·쿠키·추적·외부 스크립트 없음. */
 (function () {
   'use strict';
 
-  var listEl = document.getElementById('product-list');
+  var panelsEl = document.getElementById('panels');
   var emptyEl = document.getElementById('empty');
   var errorEl = document.getElementById('load-error');
-  var countEl = document.getElementById('count');
+  var liveEl = document.getElementById('live-count');
   var updatedEl = document.getElementById('updated');
   var searchEl = document.getElementById('q');
   var clearEl = document.getElementById('clear');
@@ -14,15 +15,42 @@
   var resetEl = document.getElementById('reset');
 
   var products = [];
-  var rendered = [];
   var activeCategory = '';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  function normalize(value) {
-    return String(value == null ? '' : value)
-      .toLowerCase()
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
+  /* 실제 제품 사진 권리가 확인되기 전까지 쓰는 자리표시 도식 (실제 제품 사진 아님) */
+  var PLACEHOLDER_LINT =
+    '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="ph-body" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#A9BCC4"></stop>' +
+          '<stop offset="1" stop-color="#7C95A0"></stop>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<g transform="translate(12 5) scale(0.8)">' +
+      '<ellipse cx="60" cy="101" rx="23" ry="4.2" fill="#0F172A" opacity=".08"></ellipse>' +
+      '<rect x="43" y="46" width="34" height="53" rx="12" fill="url(#ph-body)"></rect>' +
+      '<rect x="50" y="56" width="20" height="6.5" rx="3.25" fill="#FFFFFF" opacity=".55"></rect>' +
+      '<circle cx="60" cy="78" r="5" fill="#E8EEF0" opacity=".92"></circle>' +
+      '<circle cx="60" cy="44" r="22" fill="#DCE5E8"></circle>' +
+      '<circle cx="60" cy="44" r="16.5" fill="#F8FAF8" stroke="#C3D0D5" stroke-width="1.4"></circle>' +
+      '<g fill="#9FB2BA">' +
+        '<circle cx="52.5" cy="39.5" r="1.6"></circle><circle cx="60" cy="37.5" r="1.6"></circle><circle cx="67.5" cy="39.5" r="1.6"></circle>' +
+        '<circle cx="54.5" cy="47" r="1.6"></circle><circle cx="64.5" cy="47" r="1.6"></circle><circle cx="60" cy="51" r="1.6"></circle>' +
+      '</g>' +
+      '<g fill="#FF5A36" opacity=".62">' +
+        '<circle cx="27" cy="68" r="2.2"></circle><circle cx="31.5" cy="75" r="1.4"></circle>' +
+        '<circle cx="92" cy="60" r="2"></circle><circle cx="88.5" cy="68" r="1.3"></circle>' +
+      '</g>' +
+      '</g>' +
+    '</svg>';
+
+  var PLACEHOLDER_GENERIC =
+    '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+      '<rect x="38" y="42" width="44" height="38" rx="7" fill="none" stroke="#8A9AA6" stroke-width="2.2" opacity=".75"></rect>' +
+      '<circle cx="50" cy="54" r="3.4" fill="#A9B7C0" opacity=".9"></circle>' +
+      '<path d="M41 73 54 61l8 7 7-6 10 11" fill="none" stroke="#8A9AA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path>' +
+      '</svg>';
 
   function make(tag, className, text) {
     var node = document.createElement(tag);
@@ -31,84 +59,182 @@
     return node;
   }
 
+  function normalize(value) {
+    return String(value == null ? '' : value)
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function safeHref(url) {
     if (typeof url !== 'string') return '';
     var trimmed = url.trim();
     return /^https:\/\//i.test(trimmed) ? trimmed : '';
   }
 
+  function safeImage(url) {
+    if (typeof url !== 'string') return '';
+    var trimmed = url.trim();
+    if (/^https:\/\/[^\s"'<>]+$/i.test(trimmed)) return trimmed;
+    if (/^(assets\/|\.\/)[^\s"'<>]+\.(png|jpe?g|webp|avif|gif)$/i.test(trimmed)) return trimmed;
+    return '';
+  }
+
+  /* 카드에는 짧은 상품명만: 이름 끝의 모델 코드(예: GCA2100/20)는 상세 정보에만 둔다. */
+  function displayName(product) {
+    if (product.shortName) return String(product.shortName);
+    var name = String(product.name || '');
+    var shortName = name.replace(/\s+[A-Za-z]{1,}[A-Za-z0-9]*[\/-][0-9A-Za-z\/-]+\s*$/, '').trim();
+    return shortName || name;
+  }
+
+  function merchantLine(product) {
+    var parts = [];
+    if (product.merchant) parts.push(product.merchant);
+    if (product.option) parts.push(product.option);
+    return parts.join(' · ');
+  }
+
+  function buildThumb(product) {
+    var thumb = make('span', 'thumb');
+    var image = safeImage(product.image);
+    if (image) {
+      var img = document.createElement('img');
+      img.src = image;
+      img.alt = product.imageAlt || (product.name + ' 제품 사진');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = product.id === '001' ? PLACEHOLDER_LINT : PLACEHOLDER_GENERIC;
+      var note = make('span', 'thumb-note', '사진 준비 중');
+      thumb.appendChild(note);
+    }
+    return thumb;
+  }
+
   function buildCard(product) {
-    var card = make('article', 'card');
-    card.id = 'item-' + product.id;
-
-    var top = make('div', 'card-top');
-    top.appendChild(make('span', 'num', '#' + product.id));
-    if (product.category) top.appendChild(make('span', 'cat', product.category));
-    if (product.addedAt) top.appendChild(make('span', 'added', '등록 ' + product.addedAt));
-    card.appendChild(top);
-
-    card.appendChild(make('h2', 'card-title', product.name || ''));
-
-    if (product.option) {
-      var opt = make('p', 'card-option');
-      opt.appendChild(make('strong', null, '옵션'));
-      opt.appendChild(document.createTextNode(' · ' + product.option));
-      card.appendChild(opt);
+    var href = safeHref(product.url);
+    var card = document.createElement(href ? 'a' : 'div');
+    card.className = 'tile';
+    card.setAttribute('data-product-id', product.id);
+    if (href) {
+      card.href = href;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer nofollow sponsored';
+      var label = product.buttonLabel || ((product.merchant || '판매처') + '에서 가격 확인');
+      card.setAttribute('aria-label', '#' + product.id + ' ' + (product.name || '상품') + ' — ' + label + ' (새 창)');
     }
 
-    if (product.summary) card.appendChild(make('p', 'card-summary', product.summary));
+    card.appendChild(buildThumb(product));
+    card.appendChild(make('span', 'tile-num', '#' + product.id));
+    card.appendChild(make('strong', 'tile-title', displayName(product)));
+    card.appendChild(make('span', 'tile-merchant', merchantLine(product)));
+    return card;
+  }
+
+  function buildArrowIcon() {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M7 17 17 7M9 7h8v8');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildInfoItem(product) {
+    var item = make('article', 'info-item');
+
+    var option = product.option ? ' · ' + product.option : '';
+    item.appendChild(make('p', 'info-name', '#' + product.id + ' ' + (product.name || '') + option));
+
+    var meta = [];
+    if (product.category) meta.push(product.category);
+    if (product.addedAt) meta.push('등록 ' + product.addedAt);
+    if (product.merchant) meta.push(product.merchant);
+    item.appendChild(make('p', 'info-meta', meta.join(' · ')));
+
+    if (product.summary) item.appendChild(make('p', 'info-summary', product.summary));
 
     if (Array.isArray(product.points) && product.points.length) {
-      var ul = make('ul', 'points');
-      product.points.forEach(function (point) {
-        ul.appendChild(make('li', null, point));
-      });
-      card.appendChild(ul);
+      var ul = make('ul', 'info-points');
+      product.points.forEach(function (point) { ul.appendChild(make('li', null, point)); });
+      item.appendChild(ul);
     }
 
     if (product.caution) {
-      var caution = make('p', 'card-caution');
+      var caution = make('p', 'info-caution');
       caution.appendChild(make('strong', null, '사용 전 확인 · '));
       caution.appendChild(document.createTextNode(product.caution));
-      card.appendChild(caution);
+      item.appendChild(caution);
     }
 
-    if (product.priceNote) card.appendChild(make('p', 'price-note', product.priceNote));
+    if (product.priceNote) item.appendChild(make('p', 'info-price', product.priceNote));
 
     var href = safeHref(product.url);
     if (href) {
       var merchant = product.merchant || '판매처';
       var label = product.buttonLabel || (merchant + '에서 가격 확인');
-
-      var link = make('a', 'buy');
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer nofollow sponsored';
-      link.setAttribute('data-product-id', product.id);
-      link.setAttribute('aria-label', (product.name || '상품') + ' — ' + label + ' (새 창)');
-      link.appendChild(document.createTextNode(label));
-
-      var svgNS = 'http://www.w3.org/2000/svg';
-      var svg = document.createElementNS(svgNS, 'svg');
-      svg.setAttribute('class', 'buy-arrow');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('focusable', 'false');
-      var path = document.createElementNS(svgNS, 'path');
-      path.setAttribute('d', 'M7 17 17 7M9 7h8v8');
-      path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', 'currentColor');
-      path.setAttribute('stroke-width', '2.4');
-      path.setAttribute('stroke-linecap', 'round');
-      path.setAttribute('stroke-linejoin', 'round');
-      svg.appendChild(path);
-      link.appendChild(svg);
-
-      card.appendChild(link);
-      card.appendChild(make('p', 'link-hint', '새 창에서 ' + merchant + ' 상품 페이지가 열립니다.'));
+      var buy = make('a', 'info-buy');
+      buy.href = href;
+      buy.target = '_blank';
+      buy.rel = 'noopener noreferrer nofollow sponsored';
+      buy.setAttribute('data-product-id', product.id);
+      buy.setAttribute('aria-label', (product.name || '상품') + ' — ' + label + ' (새 창)');
+      buy.appendChild(document.createTextNode(label));
+      buy.appendChild(buildArrowIcon());
+      item.appendChild(buy);
     }
 
-    return card;
+    return item;
+  }
+
+  function buildInfo(items) {
+    var details = make('details', 'info');
+    var summary = document.createElement('summary');
+    summary.appendChild(make('span', 'info-label', '상품 정보 · 주의사항'));
+    summary.appendChild(make('span', 'info-count', String(items.length)));
+    details.appendChild(summary);
+
+    var body = make('div', 'info-body');
+    var hasCoupang = false;
+    items.forEach(function (product) {
+      body.appendChild(buildInfoItem(product));
+      if (product.merchant && String(product.merchant).indexOf('쿠팡') !== -1) hasCoupang = true;
+    });
+    if (hasCoupang) {
+      body.appendChild(make('p', 'info-app-hint', '쿠팡 앱이 열리면 맨 위 ‘선택한 상품’을 한 번 더 누르면 상품 상세로 이동합니다.'));
+    }
+    details.appendChild(body);
+    return details;
+  }
+
+  function buildPanel(options) {
+    var panel = make('section', 'panel');
+    panel.setAttribute('data-panel', options.mode);
+
+    var head = make('div', 'panel-head');
+    var title = make('h2', 'panel-title');
+    if (options.badge) title.appendChild(make('span', 'new-tag', options.badge));
+    title.appendChild(document.createTextNode(options.title));
+    head.appendChild(title);
+    head.appendChild(make('span', 'panel-count', options.items.length + '개'));
+    panel.appendChild(head);
+
+    var grid = make('div', 'grid');
+    options.items.forEach(function (product) { grid.appendChild(buildCard(product)); });
+    panel.appendChild(grid);
+
+    panel.appendChild(make('p', 'panel-hint', '카드를 누르면 쿠팡 링크가 새 창에서 열립니다 · 앱이 열리면 ‘선택한 상품’을 한 번 더 눌러주세요.'));
+    panel.appendChild(buildInfo(options.items));
+    return panel;
   }
 
   function queryTokens() {
@@ -116,19 +242,20 @@
     return value ? value.split(' ').filter(Boolean) : [];
   }
 
-  function matches(product, tokens) {
-    if (activeCategory && product.category !== activeCategory) return false;
+  function matchesQuery(product, tokens) {
     if (!tokens.length) return true;
 
     var haystack = normalize([
       '#' + product.id,
       product.id,
       product.name,
+      product.shortName,
       product.option,
       product.category,
       product.summary,
       (product.points || []).join(' '),
-      (product.tags || []).join(' ')
+      (product.tags || []).join(' '),
+      product.merchant
     ].join(' '));
 
     return tokens.every(function (token) {
@@ -137,29 +264,76 @@
     });
   }
 
-  function applyFilter() {
+  function categoryList() {
+    var cats = [];
+    products.forEach(function (product) {
+      if (product.category && cats.indexOf(product.category) === -1) cats.push(product.category);
+    });
+    return cats;
+  }
+
+  function latestProducts() {
+    return products.slice().sort(function (a, b) {
+      var ad = String(a.addedAt || '');
+      var bd = String(b.addedAt || '');
+      if (ad !== bd) return ad < bd ? 1 : -1;
+      return Number(b.id) - Number(a.id);
+    });
+  }
+
+  function announce(text) {
+    if (liveEl) liveEl.textContent = text;
+  }
+
+  function render() {
+    var tokens = queryTokens();
+    var typed = searchEl.value.trim();
+    clearEl.hidden = searchEl.value.length === 0;
+
+    panelsEl.textContent = '';
     if (!products.length) return;
 
-    var tokens = queryTokens();
-    var visible = 0;
+    var inCategory = function (product) {
+      return !activeCategory || product.category === activeCategory;
+    };
 
-    rendered.forEach(function (entry) {
-      var show = matches(entry.product, tokens);
-      entry.node.hidden = !show;
-      if (show) visible += 1;
-    });
-
-    var typed = searchEl.value.trim();
     if (tokens.length) {
-      countEl.textContent = "'" + typed + "' 검색 결과 " + visible + '개';
-    } else if (activeCategory) {
-      countEl.textContent = activeCategory + ' · ' + visible + '개';
-    } else {
-      countEl.textContent = '전체 ' + visible + '개';
+      var searched = products.filter(function (product) {
+        return inCategory(product) && matchesQuery(product, tokens);
+      });
+      emptyEl.hidden = searched.length !== 0;
+      if (searched.length) {
+        panelsEl.appendChild(buildPanel({ mode: 'search', title: '검색 결과', items: searched }));
+      }
+      announce("'" + typed + "' 검색 결과 " + searched.length + '개');
+      return;
     }
 
-    emptyEl.hidden = visible !== 0;
-    clearEl.hidden = searchEl.value.length === 0;
+    if (activeCategory) {
+      var catItems = products.filter(inCategory);
+      emptyEl.hidden = catItems.length !== 0;
+      if (catItems.length) {
+        panelsEl.appendChild(buildPanel({ mode: 'category', title: activeCategory, items: catItems }));
+      }
+      announce(activeCategory + ' ' + catItems.length + '개');
+      return;
+    }
+
+    emptyEl.hidden = true;
+
+    var latest = latestProducts().slice(0, 3);
+    panelsEl.appendChild(buildPanel({ mode: 'new', badge: 'NEW', title: '최근 소개한 상품', items: latest }));
+
+    var latestIds = latest.map(function (product) { return product.id; });
+    categoryList().forEach(function (cat) {
+      var items = products.filter(function (product) { return product.category === cat; });
+      var allInNew = items.every(function (product) { return latestIds.indexOf(product.id) !== -1; });
+      if (!allInNew) {
+        panelsEl.appendChild(buildPanel({ mode: 'category', title: cat, items: items }));
+      }
+    });
+
+    announce('전체 ' + products.length + '개');
   }
 
   function addChip(label, value) {
@@ -171,27 +345,17 @@
       Array.prototype.forEach.call(chipsEl.children, function (chip) {
         chip.setAttribute('aria-pressed', chip === btn ? 'true' : 'false');
       });
-      applyFilter();
+      render();
     });
     chipsEl.appendChild(btn);
   }
 
   function buildChips() {
-    var cats = [];
-    products.forEach(function (p) {
-      if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
-    });
-
     chipsEl.textContent = '';
-    if (cats.length < 2) {
-      chipsEl.hidden = true;
-      return;
-    }
-
-    activeCategory = '';
+    var cats = categoryList();
+    if (!cats.length) return;
     addChip('전체', '');
     cats.forEach(function (cat) { addChip(cat, cat); });
-    chipsEl.hidden = false;
   }
 
   function resetFilters() {
@@ -200,7 +364,7 @@
     Array.prototype.forEach.call(chipsEl.children, function (chip, index) {
       chip.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
     });
-    applyFilter();
+    render();
   }
 
   function readInitialQuery() {
@@ -220,8 +384,8 @@
     if (!Array.isArray(items)) throw new Error('products.json: products 배열이 없습니다.');
 
     products = items
-      .filter(function (p) {
-        return p && typeof p.id === 'string' && /^\d{3,}$/.test(p.id);
+      .filter(function (product) {
+        return product && typeof product.id === 'string' && /^\d{3,}$/.test(product.id);
       })
       .sort(function (a, b) {
         return Number(b.id) - Number(a.id);
@@ -231,23 +395,24 @@
 
     if (data && data.updatedAt) updatedEl.textContent = '업데이트 ' + data.updatedAt;
 
-    products.forEach(function (product) {
-      var node = buildCard(product);
-      listEl.appendChild(node);
-      rendered.push({ node: node, product: product });
-    });
-
     buildChips();
     readInitialQuery();
-    applyFilter();
+    render();
   }
 
-  searchEl.addEventListener('input', applyFilter);
+  searchEl.addEventListener('input', render);
+
+  searchEl.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && searchEl.value) {
+      searchEl.value = '';
+      render();
+    }
+  });
 
   clearEl.addEventListener('click', function () {
     searchEl.value = '';
     searchEl.focus();
-    applyFilter();
+    render();
   });
 
   resetEl.addEventListener('click', function () {
@@ -262,7 +427,7 @@
     })
     .then(init)
     .catch(function (error) {
-      countEl.textContent = '';
+      announce('');
       errorEl.hidden = false;
       if (window.console && console.error) {
         console.error('products.json load failed:', error);
