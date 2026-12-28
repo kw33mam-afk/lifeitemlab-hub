@@ -10,11 +10,12 @@ GitHub Pages 정적 호스팅으로 배포되며, 서버·빌드 과정·데이�
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 페이지 뼈대 + 필수 고지문(제휴 수수료 · AI 설명) |
-| `styles.css` | 모바일 우선 스타일 (라이트 `#FFFFFF` · 코랄 `#FF5A36` · 차콜 `#0F172A`) |
-| `app.js` | `products.json`을 읽어 상품 카드 렌더링, 번호/이름 즉시 검색, 카테고리 필터 |
+| `index.html` | 페이지 뼈대 + 필수 고지문(상단 흐르는 티커 · 정지 전체 고지 · 하단 상시 고지 · footer) |
+| `styles.css` | 모바일 우선 스타일 (크림 베이지 `#FBF8F2` · 오프화이트 + 브랜드 코랄 `#FF5A36` · 딥 네이비 `#0F172A`) · 3열 갤러리(340px 이하 2열), PC 중앙 520px 컬럼 |
+| `app.js` | `products.json`을 읽어 3열 갤러리 타일(카드 전체가 제휴 링크)·NEW/카테고리 패널·선택형 상세(`<details>`) 렌더링, 번호/이름 즉시 검색, 실제 등록 카테고리만 칩 생성 |
 | `products.json` | **상품 목록 — 평소에는 이 파일만 수정합니다** |
-| `favicon.svg` | 파비콘 |
+| `assets/logo-symbol.png` | 브랜드 심볼(히어로 64px · 파비콘) |
+| `favicon.svg` | 이전 파비콘(레거시, 현재 `index.html`은 `assets/logo-symbol.png`를 아이콘으로 사용) |
 | `check_products.py` | `products.json` 형식 검사 스크립트 |
 | `robots.txt` | 검색 로봇 허용 |
 | `.nojekyll` | GitHub Pages의 Jekyll 처리 생략 |
@@ -70,6 +71,8 @@ GitHub Pages 정적 호스팅으로 배포되며, 서버·빌드 과정·데이�
 - **가격 숫자·할인율·별점·후기 수·판매량은 넣지 않습니다.** 가격은 `priceNote` 안내만 표시합니다. (`check_products.py`가 경고)
 - `url`은 제휴 프로그램에서 직접 발급받은 정확한 링크만 넣습니다. 자체 단축 URL·강제 리다이렉트·추적 스크립트를 만들지 않습니다.
 - 링크 버튼은 새 창으로 열리며 `target="_blank" rel="noopener noreferrer nofollow sponsored"`가 붙습니다.
-- `index.html`의 **필수 고지문 두 줄**(제휴 수수료, AI 설명·실제 사용 후기 아님)과 하단 상시 고지는 지우거나 숨기지 않습니다.
+- `index.html`의 **필수 고지문 두 줄**(제휴 수수료, AI 설명·실제 사용 후기 아님)과 상단 티커·정지 전체 고지·하단 상시 고지·footer 고지는 지우거나 숨기지 않습니다.
+- 상품 사진 권리가 확인되면 `products.json`에 `image`(`assets/…` 또는 `https://…`)와 `imageAlt`를 추가합니다. 없으면 `사진 준비 중` 자리표시 도식이 표시됩니다.
+- 카드 타일 전체와 상세 보조 버튼 모두 `target="_blank" rel="noopener noreferrer nofollow sponsored"`로 정확한 제휴 링크를 엽니다.
 - 개인정보 수집 요소(로그인, 이메일 입력, 쿠키 배너, 분석/추적 스크립트, 외부 폰트·스크립트)를 넣지 않습니다.
 - `products.json` 최상단의 `updatedAt`을 마지막 수정일로 갱신합니다.
